@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo" style="margin-bottom: 1.5rem;">
+                <h2>Acad<span>Analyzer</span></h2>
+            </div>
+
+            <div id="current-selection" class="glass"
+                style="margin-bottom: 2rem; padding: 1rem; border-radius: 8px; text-align: center; font-size: 0.9rem; color: var(--text-muted);">
+                <em>Loading data...</em>
+            </div>
+
+            <details id="filter-details" class="glass"
+                style="margin-bottom: 2rem; padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1);"
+                open>
+                <summary
+                    style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; text-align: center;">
+                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path
+                            d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5v-2zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2h-11z" />
+                    </svg>
+                    <span>Set Year & Branch</span>
+                </summary>
+
+                <div style="margin-top: 1.5rem; text-align: left; cursor: default;">
+                    <label style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Years</span>
+                        <span id="select-all-years"
+                            style="cursor: pointer; font-size: 0.8rem; color: var(--accent); user-select: none;">Toggle
+                            All</span>
+                    </label>
+                    <div id="year-pills" class="pill-container"></div>
+
+                    <label
+                        style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
+                        <span>Branches</span>
+                        <span id="select-all-branches"
+                            style="cursor: pointer; font-size: 0.8rem; color: var(--accent); user-select: none;">Toggle
+                            All</span>
+                    </label>
+                    <div id="branch-pills" class="pill-container"></div>
+
+                    <button id="apply-filters-btn" class="btn" style="margin-top: 1rem; width: 100%;">Apply
+                        Filters</button>
+                </div>
+            </details>
+
+            <ul class="nav-links">
+                <li class="active" data-tab="dashboard">Dashboard</li>
+                <li data-tab="ranklist">Rank List</li>
+                <li data-tab="subjects">Subject Analysis</li>
+                <li data-tab="invalid">Invalid Records</li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content">
+            <!-- Dashboard Tab -->
+            <section id="dashboard" class="tab-content active">
+                <header>
+                    <h1>Dashboard Overview</h1>
+                </header>
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <h3>Total Valid Records</h3>
+                        <p id="stat-valid">...</p>
+                    </div>
+                    <div class="stat-card glass">
+                        <h3>Total Invalid Records</h3>
+                        <p id="stat-invalid">...</p>
+                    </div>
+                    <div class="stat-card glass">
+                        <h3>Average CGPA</h3>
+                        <p id="stat-avg">...</p>
+                    </div>
+                    <div class="stat-card glass">
+                        <h3>Total Subjects</h3>
+                        <p id="stat-subjects">...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Rank List Tab -->
+            <section id="ranklist" class="tab-content">
+                <header>
+                    <h1>Student Rank List</h1>
+                    <p>Complete ranking based on calculated CGPA.</p>
+                    <input type="text" id="search-ranklist" placeholder="Search by Reg No or Name..."
+                        class="search-input glass">
+                </header>
+                <div class="table-container glass">
+                    <table id="ranklist-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Reg No</th>
+                                <th>Name</th>
+                                <th>CGPA</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Subject Analysis Tab -->
+            <section id="subjects" class="tab-content">
+                <header>
+                    <h1>Subject Analysis</h1>
+                    <p>Grade distributions and failure rates per subject.</p>
+                    <input type="text" id="search-subjects" placeholder="Search by Course Code or Title..."
+                        class="search-input glass">
+                </header>
+                <div class="table-container glass">
+                    <table id="subjects-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="code">Course Code ↕</th>
+                                <th class="sortable" data-sort="Title">Course Title ↕</th>
+                                <th class="sortable" data-sort="Total">Total Students ↕</th>
+                                <th class="sortable" data-sort="S">S ↕</th>
+                                <th class="sortable" data-sort="A">A ↕</th>
+                                <th class="sortable" data-sort="B">B ↕</th>
+                                <th class="sortable" data-sort="C">C ↕</th>
+                                <th class="sortable" data-sort="D">D ↕</th>
+                                <th class="sortable" data-sort="E">E ↕</th>
+                                <th class="sortable" data-sort="P_total">P ↕</th>
+                                <th class="sortable" data-sort="N1">N1 ↕</th>
+                                <th class="sortable" data-sort="N2">N2 ↕</th>
+                                <th class="sortable" data-sort="N3">N3 ↕</th>
+                                <th class="sortable" data-sort="N4">N4 ↕</th>
+                                <th class="sortable" data-sort="F_total">F ↕</th>
+                                <th class="sortable" data-sort="PassRate">Pass % ↕</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Invalid Records Tab -->
+            <section id="invalid" class="tab-content">
+                <header>
+                    <h1>Invalid / Skipped Records</h1>
+                    <p>Students with missing courses or 0.00 CGPA.</p>
+                </header>
+                <div class="table-container glass">
+                    <table id="invalid-table">
+                        <thead>
+                            <tr>
+                                <th>Reg No</th>
+                                <th>Name</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Student Detail Modal -->
+    <div id="student-modal" class="modal">
+        <div class="modal-content glass">
+            <span class="close-btn" id="student-modal-close">&times;</span>
+            <div id="modal-body">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Detail Modal -->
+    <div id="subject-modal" class="modal">
+        <div class="modal-content glass">
+            <span class="close-btn" id="subject-modal-close">&times;</span>
+            <div id="subject-modal-body">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
